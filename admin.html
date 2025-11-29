@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        body{
+            display: flex;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+        }
+        .navbar{
+            width: 100%;
+            padding: 15px;
+            background-color: blue;
+            color: white;
+            position: fixed;
+            top: 0;
+            text-align: center;
+            font-size: 25px;
+        }
+        .sidebar{
+            width: 250px;
+            background-color: black;
+            height: 100vh;
+            padding: 80px 15px 15px;
+            color: white;
+            position: fixed;
+            top: 50px;
+        }
+        .sidebar input, .sidebar select, .sidebar button{
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .sidebar button{
+            background-color: green;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .sidebar button:hover{
+            background-color: darkgreen;
+        }
+        .main-content{
+            margin-left: 270px;
+            margin-top: 70px;
+            padding: 20px;
+            width: calc(100% - 270px);
+        }
+        .card-container{
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+        }
+        .card{
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 8px gray;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">Admin Dashboard</div>
+    <div class="sidebar">
+        <h3>Add Fleet</h3>
+        <input type="text" id="regno" placeholder="Reg No of Vehicle" required>
+        <select id="category">
+            <option value="">Select Category</option>
+            <option>Auto</option>
+            <option>Car</option>
+            <option>Truck</option>
+            <option>Bus</option>
+        </select>
+        <input type="text" id="driverName" placeholder="Driver Name" required>
+        <label><input type="checkbox" id="availability">Available</label>
+        <button onclick="addFleet()">Add Fleet</button>
+    </div>
+    <div class="main-content">
+        <h2>Fleet List</h2>
+        <div class="card-container" id="fleetCards"></div>
+    </div>
+    <script>
+        function addFleet(){
+            let regNo=document.getElementById('regno').value;
+            let category=document.getElementById('category').value;
+            let driverName=document.getElementById('driverName').value;
+            let availability=document.getElementById('availability').checked ? "Available" : "Unavailable";
+
+            if(!regNo || !category || !driverName){
+                alert("Please fill all fields");
+                return;
+            }
+            let card=document.createElement('div');
+            card.classList.add('card');
+            card.innerHTML=`
+                <img src="https://coding-platform.s3.amazonaws.com/dev/lms/tickets/5e80fcb6-3f8e-480c-945b-30a5359eb40e/JNmYjkVr3WOjsrbu.png" width=100%>
+                <h4>${category}</h4>
+                <p><strong>Reg No:</strong> ${regNo}</p>
+                <p><strong>Driver:</strong> ${driverName}</p>
+                <p><strong>Status:</strong> ${availability}</p>
+
+                <button onclick="updateDriver(this)"style="background:orange; color:white;">Update Driver</button>
+                <button onclick="changeAvailability(this)" style="background:blue; color:white; margin-top:5px">Change Availability</button>
+                <button onclick="deleteCard(this)" style="background:red; color:white; margin-top:5px">Delete Vehicle</button>
+            `;
+            document.getElementById('fleetCards').appendChild(card);
+            document.getElementById('regno').value="";
+            document.getElementById('category').value="";
+            document.getElementById('driverName').value="";
+            document.getElementById('availability').checked=false;
+        }
+
+        function updateDriver(btn){
+            let newDriver=prompt("Enter new driver name:");
+            if(newDriver && newDriver.trim()!==""){
+                btn.parentElement.querySelector(".driver").innerText=newDriver;
+                alert("Driver updated successfully");
+            }
+        }
+        function changeAvailability(btn){
+            let status=btn.parentElement.querySelector(".status");
+            status.innerText=status.innerText==="Available" ? "Unavailable" : "Available";
+            alert("Availability updated");
+
+        }
+
+        function deleteCard(btn){
+            btn.parentElement.remove();
+            alert("Vehicle deleted");
+        }
+    </script>
+</body>
+</html>
