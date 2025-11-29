@@ -61,6 +61,10 @@
             border-radius: 10px;
             box-shadow: 0 0 8px gray;
         }
+        button{
+            border-radius: 5px;
+            padding: 7px;
+        }
     </style>
 </head>
 <body>
@@ -84,19 +88,14 @@
         <div class="card-container" id="fleetCards"></div>
     </div>
     <script>
-        function addFleet(){
-            let regNo=document.getElementById('regno').value;
-            let category=document.getElementById('category').value;
-            let driverName=document.getElementById('driverName').value;
-            let availability=document.getElementById('availability').checked ? "Available" : "Unavailable";
-
-            if(!regNo || !category || !driverName){
-                alert("Please fill all fields");
-                return;
-            }
-            let card=document.createElement('div');
-            card.classList.add('card');
-            card.innerHTML=`
+        let fleets=[];
+        function renderCards(){
+            let container=document.getElementById('fleetCards');
+            container.innerHTML="";
+            fleets.forEach((fleet,index)=>{
+                let card=document.getElementById("fleetCards");
+                card.classList.add('card');
+                card.innerHTML=`
                 <img src="https://coding-platform.s3.amazonaws.com/dev/lms/tickets/5e80fcb6-3f8e-480c-945b-30a5359eb40e/JNmYjkVr3WOjsrbu.png" width=100%>
                 <h4>${category}</h4>
                 <p><strong>Reg No:</strong> ${regNo}</p>
@@ -107,6 +106,27 @@
                 <button onclick="changeAvailability(this)" style="background:blue; color:white; margin-top:5px">Change Availability</button>
                 <button onclick="deleteCard(this)" style="background:red; color:white; margin-top:5px">Delete Vehicle</button>
             `;
+            container.appendChild(card);
+            })
+        }
+        function addFleet(){
+            let regNo=document.getElementById('regno').value;
+            let category=document.getElementById('category').value;
+            let driverName=document.getElementById('driverName').value;
+            let availability=document.getElementById('availability').checked ? "Available" : "Unavailable";
+
+            if(!regNo || !category || !driverName){
+                alert("Please fill all fields");
+                return;
+            }
+            
+            fleets.push({
+                regNo,
+                category,
+                driver:driverName,
+                availability
+            });
+            renderCards();
             document.getElementById('fleetCards').appendChild(card);
             document.getElementById('regno').value="";
             document.getElementById('category').value="";
@@ -114,22 +134,24 @@
             document.getElementById('availability').checked=false;
         }
 
-        function updateDriver(btn){
+        function updateDriver(index){
             let newDriver=prompt("Enter new driver name:");
             if(newDriver && newDriver.trim()!==""){
-                btn.parentElement.querySelector(".driver").innerText=newDriver;
+                fleets[index].driver=newDriver;
+                renderCards();
                 alert("Driver updated successfully");
             }
         }
-        function changeAvailability(btn){
-            let status=btn.parentElement.querySelector(".status");
-            status.innerText=status.innerText==="Available" ? "Unavailable" : "Available";
+        function changeAvailability(index){
+            fleets[index].availability = fleets[index].availability === "Available" ? "Unavailable" : "Available";
+            renderCards();
             alert("Availability updated");
 
         }
 
-        function deleteCard(btn){
-            btn.parentElement.remove();
+        function deleteCard(index){
+            fleets.splice(index, 1);
+            renderCards();
             alert("Vehicle deleted");
         }
     </script>
